@@ -1,6 +1,12 @@
 # Art and sound
 
-Original demo artwork made with built-in OpenAI image generation. These are fictional sample memories. The supplied inspiration files live outside the app. The site uses optimized JPEGs under public/art. Each monthly sheet supplies four separate frames numbered 0–3, in reading order. The portrait garden uses the landscape garden as its source. The character appears only as an illustrated protagonist. Audio is a synthesized original score in the browser. The graphics for the mark, constellations and interface are drawn in code.
+Original demo artwork made with built-in OpenAI image generation. These are fictional sample memories. The supplied inspiration files live outside the app. The site uses optimized JPEGs under public/art. Each monthly sheet supplies four separate frames numbered 0–3, in reading order. The portrait garden uses the landscape garden as its source. The character appears only as an illustrated protagonist. The graphics for the mark, constellations and interface are drawn in code.
+
+## Music
+
+“Morning in the Garden” is an original 24-bar piano piece for Everlife. The right hand uses a major pentatonic melody. The browser plays both hands and synthesizes the touch chimes locally.
+
+The piano notes come from Alexander Holm’s [Salamander Grand Piano V3](https://github.com/sfzinstruments/SalamanderGrandPiano/tree/3382bf9496bba2486f5ab0de55a264d1dfc38404), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Everlife uses 15 soft notes from velocity layer 5, F♯2 through C6. They were retuned, filtered, balanced, given light room reverb and trimmed to four seconds each. The stereo recordings are packed in ascending order in `src/piano.mp3` under the same license.
 
 ## Generation prompts
 

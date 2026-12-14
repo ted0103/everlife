@@ -200,6 +200,7 @@ function App() {
 					<button
 						type="button"
 						className="audio"
+						title="Piano samples by Alexander Holm · Salamander Grand Piano V3 · CC BY 3.0"
 						aria-label={audio ? "Mute sound" : "Enable sound"}
 						aria-pressed={audio}
 						onClick={toggleSound}

@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import pianoUrl from "./piano.mp3";
 
 // A glass bell with two lighter notes that spread across the stereo field.
 function makeChime(audio: AudioContext, output: AudioNode) {
@@ -37,7 +38,6 @@ function resume(audio: AudioContext) {
 	}
 }
 
-// A slow chord cycle with a felt bell melody and filtered wind.
 export function useScore(transpose: number, hidden: boolean) {
 	const [enabled, setEnabled] = useState(true);
 	const context = useRef<AudioContext | null>(null);
@@ -51,68 +51,33 @@ export function useScore(transpose: number, hidden: boolean) {
 		const master = audio.createGain();
 		master.connect(audio.destination);
 		const chime = makeChime(audio, master);
-		const out = audio.createGain();
-		out.gain.value = 0;
-		out.gain.linearRampToValueAtTime(0.36, audio.currentTime + 0.8);
-		out.connect(master);
-		const wind = audio.createBufferSource();
-		wind.buffer = audio.createBuffer(1, audio.sampleRate * 4, audio.sampleRate);
-		const samples = wind.buffer.getChannelData(0);
-		for (let i = 0; i < samples.length; i++)
-			samples[i] = (Math.random() - 0.5) * 0.24;
-		const filter = audio.createBiquadFilter();
-		filter.frequency.value = 540;
-		wind.loop = true;
-		wind.connect(filter).connect(out);
-		wind.start();
-		function note(
-			midi: number,
-			when: number,
-			length: number,
-			volume: number,
-			attack: number,
-		) {
-			const osc = audio.createOscillator(),
-				level = audio.createGain();
-			osc.frequency.value = 440 * 2 ** ((midi - 69) / 12);
-			level.gain.value = 0;
-			level.gain.setValueAtTime(0, when);
-			level.gain.linearRampToValueAtTime(volume, when + attack);
-			level.gain.exponentialRampToValueAtTime(0.0001, when + length);
-			osc.connect(level).connect(out);
-			osc.start(when);
-			osc.stop(when + length);
-		}
-		const chords = [
-			[50, 57, 64, 66, 81, 78, 76],
-			[45, 52, 59, 61, 76, 73, 71],
-			[47, 54, 62, 66, 74, 78, 81],
-			[43, 50, 59, 62, 83, 81, 74],
-		];
-		let bar = 0;
-		let next = audio.currentTime;
-		let melody: number[] = [];
-		function play() {
-			// The audio clock pauses with the tab. Change keys only between bars.
-			if (next > audio.currentTime + 1) return;
-			const time = Math.max(next, audio.currentTime + 0.04);
-			next = time + 6;
-			const key = currentKey();
-			const chord = chords[bar++ % chords.length].map((pitch) => pitch + key);
-			melody = chord.slice(4);
-			chord.slice(0, 4).forEach((pitch, i) => {
-				note(pitch, time + i * 0.19, 12, 0.064, 2.7);
-			});
-			melody.forEach((pitch, i) => {
-				const at = time + [0.03, 1.65, 3.9][i];
-				note(pitch, at, 5, 0.043, 0.018);
-				note(pitch + 12, at, 1.6, 0.009, 0.01);
-				note(pitch, at + 0.51, 3, 0.012, 0.08);
-			});
-		}
-		play();
-		const id = setInterval(play, 1000);
+		const session = new AbortController();
+		const { signal } = session;
+		let melody = [79, 72, 76];
 		if (unmuting) chime(melody);
+
+		async function playMusic() {
+			const [{ startPiano }, response] = await Promise.all([
+				import("./piano"),
+				fetch(pianoUrl, { signal }),
+			]);
+			if (!response.ok)
+				throw new Error(`Piano unavailable (${response.status})`);
+			const keys = await audio.decodeAudioData(await response.arrayBuffer());
+			if (signal.aborted) return;
+			const timer = startPiano(
+				master,
+				keys,
+				() => currentKey(),
+				(notes) => {
+					melody = notes;
+				},
+			);
+			signal.addEventListener("abort", () => window.clearInterval(timer));
+		}
+		playMusic().catch((error) => {
+			if (!signal.aborted) console.warn("Could not play the piano", error);
+		});
 
 		function interact(event: Event) {
 			const target = event.target;
@@ -128,12 +93,10 @@ export function useScore(transpose: number, hidden: boolean) {
 		}
 		const gestures = ["pointerdown", "touchend", "keydown", "click"];
 		for (const event of gestures)
-			document.addEventListener(event, interact, true);
+			document.addEventListener(event, interact, { capture: true, signal });
 		return () => {
 			context.current = null;
-			for (const event of gestures)
-				document.removeEventListener(event, interact, true);
-			clearInterval(id);
+			session.abort();
 			master.gain.setTargetAtTime(0, audio.currentTime, 0.025);
 			setTimeout(() => void audio.close(), 300);
 		};

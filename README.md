@@ -40,4 +40,4 @@ Run `npm run typecheck`, `npm run lint` and `npm run build`. With the production
 
 Each push to `main` runs the [Pages workflow](.github/workflows/pages.yml). It checks the project, builds with `--base=/everlife/` and publishes only `dist`. Run `EVERLIFE_URL=https://ted0103.github.io/everlife/ npm test` to check the live demo.
 
-See the [art notes](docs/ART.md) for the illustration credits. Instrument Serif and DM Sans are served locally via Fontsource under the SIL Open Font License.
+See the [art and music notes](docs/ART.md) for illustration credits and changes to the [Salamander Grand Piano](https://sfzinstruments.github.io/pianos/salamander/) samples by Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). Instrument Serif and DM Sans are served locally via Fontsource under the SIL Open Font License.

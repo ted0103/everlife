@@ -26,7 +26,7 @@ export default defineConfig({
 				icons: [{ src: "mark.svg", sizes: "any", type: "image/svg+xml" }],
 			},
 			workbox: {
-				globPatterns: ["**/*.{html,js,css,woff2,jpg,svg,webmanifest}"],
+				globPatterns: ["**/*.{html,js,css,woff2,jpg,svg,mp3,webmanifest}"],
 				cleanupOutdatedCaches: true,
 			},
 		}),

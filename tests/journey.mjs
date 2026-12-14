@@ -23,6 +23,7 @@ async function exercise(width, height, reduced) {
 	await page.addInitScript(() => {
 		window.contexts = [];
 		window.chimes = [];
+		window.pianoNotes = [];
 		window.AudioContext = class extends AudioContext {
 			constructor() {
 				super();
@@ -33,7 +34,13 @@ async function exercise(width, height, reduced) {
 				const start = source.start.bind(source);
 				source.start = (...args) => {
 					const buffer = source.buffer;
-					if (
+					if (buffer.duration > 1) {
+						window.pianoNotes.push({
+							time: args[0],
+							offset: args[1],
+							loop: source.loop,
+						});
+					} else if (
 						!source.loop &&
 						buffer.numberOfChannels === 2 &&
 						buffer
@@ -91,9 +98,16 @@ async function exercise(width, height, reduced) {
 		if (reduced) await button("Everlife cover").tap();
 		else await click("Everlife cover");
 		await page.waitForFunction(
-			() => window.contexts.at(-1)?.state === "running",
+			() =>
+				window.contexts.at(-1)?.state === "running" &&
+				window.pianoNotes.length > 1,
 		);
 		assert.equal(await chimes(), 1);
+		const firstBar = await page.evaluate(() => window.pianoNotes);
+		assert(
+			firstBar.every((n) => !n.loop && n.offset % 4 === 0 && n.offset < 60),
+		);
+		assert(new Set(firstBar.map((n) => n.offset)).size >= 4);
 		if (!reduced) {
 			const top = () => page.locator(".cover").evaluate((el) => el.scrollTop);
 			await page.mouse.move(width / 2, height / 2);
@@ -308,6 +322,9 @@ async function exercise(width, height, reduced) {
 		await route("home");
 		assert((await musicTime()) > openedAt, "Navigation restarted the score");
 		assert(
+			(await page.evaluate(() => window.pianoNotes.length)) > firstBar.length,
+		);
+		assert(
 			await page.evaluate(() => new Set(window.chimes).size >= 3),
 			"Chimes should follow the melody",
 		);
@@ -318,9 +335,13 @@ async function exercise(width, height, reduced) {
 		assert.equal(await chimes(), muted);
 		assert.equal(await page.evaluate(() => window.contexts.length), 1);
 		await click("Close");
+		const beforeUnmute = await page.evaluate(() => window.pianoNotes.length);
 		await click("Enable sound");
 		await page.waitForFunction(
-			() => window.contexts.at(-1).state === "running",
+			(count) =>
+				window.contexts.at(-1).state === "running" &&
+				window.pianoNotes.length > count,
+			beforeUnmute,
 		);
 		assert.equal(await chimes(), muted + 1);
 		await click("Mute sound");
