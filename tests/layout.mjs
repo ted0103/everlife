@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { url } from "./site.mjs";
 
-const url = process.env.EVERLIFE_URL || "http://localhost:4188";
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage({
 	reducedMotion: "reduce",
@@ -32,7 +32,7 @@ async function check(title, selector, full = false) {
 		});
 }
 try {
-	await page.goto(url + "/#library");
+	await page.goto(url + "#library");
 	const files = await Promise.all(
 		["june-0", "june-1", "july-0", "july-2", "july-3", "august-2"].map(
 			async (n) => ({
@@ -72,10 +72,10 @@ try {
 			["film", ".film"],
 			["chapter", ".journal"],
 		]) {
-			await page.goto(url + "/#" + view + "/2015-09");
+			await page.goto(url + "#" + view + "/2015-09");
 			await check("long-" + view, selector, view === "world" && height > 720);
 		}
-		await page.goto(url + "/#film/2014-09");
+		await page.goto(url + "#film/2014-09");
 		await page.locator(".film").waitFor();
 		await click("Next scene");
 		await check("long-shot", ".subtitle", true);

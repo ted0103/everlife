@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { unzipSync, zipSync, strFromU8 } from "fflate";
 import { chromium } from "playwright";
-const url = process.env.EVERLIFE_URL || "http://localhost:4188";
+import { url, origin } from "./site.mjs";
 const browser = await chromium.launch({ channel: "chrome" });
 const errors = [];
 const name = "A path near the lake";
@@ -51,7 +51,8 @@ async function session(width) {
 	});
 	page.setDefaultTimeout(6200);
 	page.on("request", (r) => {
-		if (![url, "null"].includes(new URL(r.url()).origin)) errors.push(r.url());
+		if (![origin, "null"].includes(new URL(r.url()).origin))
+			errors.push(r.url());
 	});
 	page.on("pageerror", (e) => errors.push(e.message));
 	page.on("console", (m) => {

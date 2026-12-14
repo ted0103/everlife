@@ -132,7 +132,7 @@ export const samples = summer.map((chapter, i) => ({
 	id: chapter.month.toLowerCase(),
 	period: `${chapter.month} 2026`,
 	images: chapter.scenes.map(
-		(_, j) => `/art/${chapter.month.toLowerCase()}-${j}.jpg`,
+		(_, j) => `./art/${chapter.month.toLowerCase()}-${j}.jpg`,
 	),
 	shots: chapter.scenes.map((_, j) => j),
 	photoIds: [] as string[],
@@ -149,5 +149,5 @@ export const samples = summer.map((chapter, i) => ({
 }));
 export type Chapter = (typeof samples)[number];
 export const frame = (chapter: Chapter, i = chapter.cover) =>
-	chapter.images[i] || "/art/gate.jpg";
+	chapter.images[i] || "./art/gate.jpg";
 export const number = (n: number) => String(n + 1).padStart(2, "0");

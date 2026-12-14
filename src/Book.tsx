@@ -216,7 +216,7 @@ export function Letters({ chapters, chapter, index, go }: View) {
 						onClick={() => setOpen(true)}
 					>
 						<span>
-							<img src="/mark.svg" alt="" />
+						<img src="./mark.svg" alt="" />
 						</span>
 					</button>
 					<h1>

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { url } from "./site.mjs";
 const browser = await chromium.launch({ channel: "chrome" });
-const url = process.env.EVERLIFE_URL || "http://localhost:4188";
 try {
 	await Promise.all(
 		["june", "july", "august"].map(async (month) => {
@@ -13,7 +13,7 @@ try {
 			});
 			const errors = [];
 			page.on("pageerror", (e) => errors.push(e.message));
-			await page.goto(url + "/#film/" + month);
+			await page.goto(url + "#film/" + month);
 			const order = [];
 			for (let shot = 0; shot <= 7; shot++) {
 				const cut = page.locator(".cut-" + shot);

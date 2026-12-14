@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { url } from "./site.mjs";
 
-const url = process.env.EVERLIFE_URL || "http://localhost:4188";
 const browser = await chromium.launch({ channel: "chrome" });
 const failures = [];
 async function open() {
 	const page = await browser.newPage({ reducedMotion: "reduce" });
 	page.on("pageerror", (e) => failures.push(e.message));
-	await page.goto(url + "/#library");
+	await page.goto(url + "#library");
 	await page.getByText("Choose photos").waitFor();
 	return page;
 }

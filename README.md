@@ -1,8 +1,12 @@
 # Everlife
 
+[Open Everlife](https://ted0103.github.io/everlife/) · [Explore the sample summer](https://ted0103.github.io/everlife/#memories/july)
+
 **A universe shaped by you.** A private photo journal built with React, TypeScript and Vite. Turn real photographs into monthly films, a factual journal, a separate fictional chronicle, letters and printable keepsakes. The original three fictional chapters live under **Explore sample**. They never enter a personal backup.
 
-## Open your archive
+Anyone can explore the sample without an account or photos. If you add your own, Everlife saves them in this browser. Use backups to move your archive between devices or between the live demo and a local copy.
+
+## Run locally
 
 Use Node 26 and npm. For a fresh checkout run `npm ci`, then `npm run build` and `npm run preview`. Open [Everlife](http://localhost:4188/) in a regular browser profile. The production build caches the application for offline use after the first successful load. For development, `npm run dev` uses a separate origin.
 
@@ -10,7 +14,7 @@ Use Node 26 and npm. For a fresh checkout run `npm ci`, then `npm run build` and
 
 ## Make a chapter
 
-1. Choose **Begin your story** or go straight to [My photos](http://localhost:4188/#library). **About me** is optional.
+1. Choose **Begin your story** or go straight to **My photos**. **About me** is optional.
 2. Drop photos or choose a batch. JPEG, PNG and WebP work up to 40 MiB per file. HEIC requires native browser decoding. Convert unsupported files to JPEG before importing. Stop a batch to keep what has already been saved.
 3. Select a thumbnail. Edit the date, caption, tag or reflection and choose **Save changes**. A camera's original calendar date is used when available. Missing dates stay undated until you set one. You can assign a shared date to all undated photos in the current search or filter.
 4. **Play film** opens the selected month. Use the timeline, space and arrow keys or the on-screen controls. Opening the menu pauses the film. Reduced motion starts films paused and waits for input during the prologue.
@@ -32,6 +36,8 @@ To restore, open **Backup & restore** in the destination browser, select an unmo
 
 ## Verification
 
-Run `npm run typecheck`, `npm run lint` and `npm run build`. With the production preview running and Chrome installed, `npm test` exercises the story rules and personal and sample journeys in isolated browser contexts. `npm run test:extended` checks multipart backups, long captions, layout from 320 to 1440 pixels and full playback of all three sample films. Set `EVERLIFE_URL` to test another local preview. The tests use bundled examples and synthetic metadata.
+Run `npm run typecheck`, `npm run lint` and `npm run build`. With the production preview running and Chrome installed, `npm test` exercises the story rules and personal and sample journeys in isolated browser contexts. `npm run test:extended` checks multipart backups, long captions, layout from 320 to 1440 pixels and full playback of all three sample films. Set `EVERLIFE_URL` to test another preview. The tests use bundled examples and synthetic metadata.
+
+Each push to `main` runs the [Pages workflow](.github/workflows/pages.yml). It checks the project, builds with `--base=/everlife/` and publishes only `dist`. Run `EVERLIFE_URL=https://ted0103.github.io/everlife/ npm test` to check the live demo.
 
 See the [art notes](docs/ART.md) for the illustration credits. Instrument Serif and DM Sans are served locally via Fontsource under the SIL Open Font License.

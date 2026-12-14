@@ -23,7 +23,7 @@ export default defineConfig({
 				theme_color: "#061411",
 				background_color: "#061411",
 				display: "standalone",
-				icons: [{ src: "/mark.svg", sizes: "any", type: "image/svg+xml" }],
+				icons: [{ src: "mark.svg", sizes: "any", type: "image/svg+xml" }],
 			},
 			workbox: {
 				globPatterns: ["**/*.{html,js,css,woff2,jpg,svg,webmanifest}"],

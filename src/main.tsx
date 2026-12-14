@@ -153,7 +153,7 @@ function App() {
 					onClick={() => go("home")}
 					aria-label="Everlife cover"
 				>
-					<img src="/mark.svg" alt="" />
+					<img src="./mark.svg" alt="" />
 					Everlife
 				</button>
 				{sample && (

@@ -96,7 +96,7 @@ export function World({ chapters, chapter, index, go }: View) {
 				className="side-identity"
 				onClick={() => go("character")}
 			>
-				<img src="/art/character.jpg" alt="" />
+				<img src="./art/character.jpg" alt="" />
 				<span>
 					<span className="label">Character</span>
 					{chapter.identity}

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { url, origin } from "./site.mjs";
 
-const url = process.env.EVERLIFE_URL || "http://localhost:4188";
 const browser = await chromium.launch({ channel: "chrome" });
 const errors = [];
 async function exercise(width, height, reduced) {
@@ -15,7 +15,7 @@ async function exercise(width, height, reduced) {
 	page.setDefaultTimeout(7200);
 	page.on("pageerror", (e) => errors.push(e.message));
 	page.on("request", (r) => {
-		if (new URL(r.url()).origin !== url) errors.push(r.url());
+		if (new URL(r.url()).origin !== origin) errors.push(r.url());
 	});
 	page.on("response", (r) => {
 		if (r.status() >= 400) errors.push(r.url());
@@ -79,6 +79,7 @@ async function exercise(width, height, reduced) {
 	try {
 		await page.goto(url);
 		await route("home");
+		await page.locator(".brand img").evaluate((image) => image.decode());
 		await page.evaluate(() => document.fonts.ready);
 		await snap("cover");
 		assert.equal(
@@ -172,6 +173,11 @@ async function exercise(width, height, reduced) {
 		await route("library");
 		await click("Explore sample");
 		await route("memories");
+		await page
+			.locator(".prints img")
+			.evaluateAll((images) =>
+				Promise.all(images.map((image) => image.decode())),
+			);
 		await click(/A pocket of shells/);
 		await route("film");
 		const timeline = page.getByRole("slider");
